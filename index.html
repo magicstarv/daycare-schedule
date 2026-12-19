@@ -194,7 +194,7 @@
       width: 100%;
     }
 
-    /* 실시간 외출 현황판 스타일 */
+    /* 달력 모양 실시간반별 현황판 디자인 */
     .board-container {
       margin-top: 24px;
       padding-top: 16px;
@@ -203,25 +203,88 @@
     .board-container h4 {
       font-size: 15px;
       color: #ec4899;
-      margin: 0 0 10px 0;
+      margin: 0 0 12px 0;
       text-align: center;
     }
-    #scheduleBoardList {
-      max-height: 180px;
-      overflow-y: auto;
+    .calendar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
     }
-    .board-item {
-      background-color: #fafbfe;
-      padding: 10px 12px;
-      border-radius: 12px;
-      margin-bottom: 8px;
-      font-size: 13px;
-      border: 1px solid var(--border);
-      color: #475569;
-      line-height: 1.4;
-    }
-    .board-item strong {
+    .calendar-header span {
+      font-weight: 700;
+      font-size: 14px;
       color: #4f46e5;
+    }
+    .calendar-header button {
+      background-color: #fff1f2;
+      border: 1px solid #fecdd3;
+      border-radius: 8px;
+      padding: 4px 8px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 12px;
+      color: #be123c;
+    }
+    .calendar-header button:hover {
+      background-color: #fca5a5;
+      color: white;
+    }
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+    .calendar-day-header {
+      font-weight: 700;
+      font-size: 11px;
+      padding: 4px 0;
+      background-color: #f1f5f9;
+      border-radius: 6px;
+      color: #475569;
+    }
+    .calendar-day-header:nth-child(1) { color: #ef4444; } /* 일요일 */
+    .calendar-day-header:nth-child(7) { color: #3b82f6; } /* 토요일 */
+    
+    .calendar-day-cell {
+      background-color: #fafbfe;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      min-height: 48px;
+      padding: 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      box-sizing: border-box;
+    }
+    .calendar-day-cell.empty {
+      background-color: transparent;
+      border: none;
+    }
+    .day-num {
+      font-weight: 700;
+      font-size: 10px;
+      color: #64748b;
+      margin-bottom: 2px;
+    }
+    /* 달력 이벤트 스티커 */
+    .cal-event-label {
+      font-size: 8px;
+      font-weight: 700;
+      background-color: #ffe4e6;
+      color: #be123c;
+      border-radius: 4px;
+      padding: 1px 2px;
+      margin-top: 1px;
+      width: 100%;
+      box-sizing: border-box;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
     }
   </style>
 </head>
@@ -333,15 +396,24 @@
       </form>
     </div>
 
-    <!-- ★ 현황판 영역을 개별 Step 외부로 꺼내 맨 아래에 상시 고정 노출되도록 변경했습니다 ★ -->
+    <!-- ★ 실시간반별 현황판 (격자 달력형으로 업그레이드!) ★ -->
     <div class="board-container">
-      <h4>📅 실시간 반별 외출 현황판</h4>
-      <div id="scheduleBoardList">불러오는 중... 🐥</div>
+      <h4>📅 실시간반별 현황판</h4>
+      <div class="calendar-header">
+        <button onclick="prevMonth()">◀ 이전달</button>
+        <span id="calendarMonthTitle"></span>
+        <button onclick="nextMonth()">다음달 ▶</button>
+      </div>
+      <div class="calendar-grid" id="calendarGrid"></div>
     </div>
   </div>
 
   <script type="module">
     let db = null;
+    let globalSchedules = {};
+    let currentYear = new Date().getFullYear();
+    let currentMonth = new Date().getMonth(); // 0~11
+
     try {
       const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js");
       const { getDatabase, ref, set, onValue } = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js");
@@ -352,44 +424,108 @@
       const app = initializeApp(firebaseConfig);
       db = getDatabase(app);
 
-      // 실시간 데이터 바인딩 리스너
+      // 데이터가 변할 때마다 글로벌 객체에 저장하고 달력을 새로 그림
       onValue(ref(db, "schedules"), (snapshot) => {
-        const board = document.getElementById("scheduleBoardList");
-        board.innerHTML = "";
-        
-        if (!snapshot.exists()) {
-          board.innerHTML = "<p style='text-align:center;color:#94a3b8;font-size:13px;'>아직 잡힌 실시간 외출 일정이 없어요 🐥</p>";
-          return;
-        }
-
-        const data = snapshot.val();
-        let events = [];
-
-        for (let inst in data) {
-          for (let cls in data[inst]) {
-            for (let date in data[inst][cls]) {
-              for (let act in data[inst][cls][date]) {
-                events.push({ inst, cls, date, act });
-              }
-            }
-          }
-        }
-
-        // 날짜 빠른 순(오름차순)으로 정렬
-        events.sort((a, b) => new Date(a.date) - new Date(b.date));
-
-        events.forEach(ev => {
-          const item = document.createElement("div");
-          item.className = "board-item";
-          item.innerHTML = `<strong>📅 ${ev.date}</strong> [${ev.inst}] <strong>${ev.cls}반</strong> ➔ ${ev.act}`;
-          board.appendChild(item);
-        });
+        globalSchedules = snapshot.exists() ? snapshot.val() : {};
+        renderCalendar();
       });
 
     } catch (e) {
       console.error("Firebase 로딩 실패", e);
       alert("⚠️ Firebase 연동에 실패했습니다. 네트워크를 확인해 주세요!");
     }
+
+    // 달력 UI 그리기 함수
+    function renderCalendar() {
+      const grid = document.getElementById("calendarGrid");
+      const monthTitle = document.getElementById("calendarMonthTitle");
+      grid.innerHTML = "";
+
+      // 요일 헤더 그리기
+      const days = ["일", "월", "화", "수", "목", "금", "토"];
+      days.forEach(d => {
+        const h = document.createElement("div");
+        h.className = "calendar-day-header";
+        h.innerText = d;
+        grid.appendChild(h);
+      });
+
+      monthTitle.innerText = `${currentYear}년 ${currentMonth + 1}월`;
+
+      const firstDayIndex = new Date(currentYear, currentMonth, 1).getDay();
+      const totalDays = new Date(currentYear, currentMonth + 1, 0).getDate();
+
+      // 시작 요일 앞의 빈칸 채우기
+      for (let i = 0; i < firstDayIndex; i++) {
+        const cell = document.createElement("div");
+        cell.className = "calendar-day-cell empty";
+        grid.appendChild(cell);
+      }
+
+      // 일자 셀 그리기
+      for (let day = 1; day <= totalDays; day++) {
+        const cell = document.createElement("div");
+        cell.className = "calendar-day-cell";
+        
+        const num = document.createElement("span");
+        num.className = "day-num";
+        num.innerText = day;
+        cell.appendChild(num);
+
+        // YYYY-MM-DD 포맷 맞추기
+        const formattedDate = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        
+        // 해당 날짜에 잡힌 일정 탐색
+        const dayEvents = getEventsForDate(formattedDate);
+        dayEvents.forEach(ev => {
+          const lbl = document.createElement("div");
+          lbl.className = "cal-event-label";
+          // "반이름:축약활동" 형태로 라벨 생성 (예: 들꽃향기:탐방)
+          const shortAct = ev.act === "광주탐방" ? "탐방" : ev.act === "숲놀이" ? "숲" : "뮤지컬";
+          lbl.innerText = `${ev.cls}:${shortAct}`;
+          lbl.title = `[${ev.inst}] ${ev.cls}반: ${ev.act}`;
+          cell.appendChild(lbl);
+        });
+
+        grid.appendChild(cell);
+      }
+    }
+
+    // 특정 날짜의 일정 배열 가져오기
+    function getEventsForDate(targetDate) {
+      let events = [];
+      if (!globalSchedules) return events;
+      for (let inst in globalSchedules) {
+        for (let cls in globalSchedules[inst]) {
+          if (globalSchedules[inst][cls][targetDate]) {
+            const activities = globalSchedules[inst][cls][targetDate];
+            for (let act in activities) {
+              events.push({ inst, cls, act });
+            }
+          }
+        }
+      }
+      return events;
+    }
+
+    // 달력 월 변경 글로벌 연결
+    window.prevMonth = () => {
+      currentMonth--;
+      if (currentMonth < 0) {
+        currentMonth = 11;
+        currentYear--;
+      }
+      renderCalendar();
+    };
+
+    window.nextMonth = () => {
+      currentMonth++;
+      if (currentMonth > 11) {
+        currentMonth = 0;
+        currentYear++;
+      }
+      renderCalendar();
+    };
 
     let selInst = "", selClass = "", selAct = "";
     const classData = {
