@@ -260,7 +260,6 @@
         <div id="arrPicker" class="picker-box">
           <div class="picker-container">
             <div class="picker-selects">
-              <!-- ★ 원 도착 시간의 오후 항목도 깨끗하게 수정되었습니다 -->
               <select id="arrAMPM">
                 <option value="오전">오전</option>
                 <option value="오후">오후</option>
@@ -293,10 +292,12 @@
         <input type="number" id="headcount" placeholder="예: 15" min="0" required>
         <label>👩‍🏫 지원 교사 수 (명)</label>
         <input type="number" id="teacher" placeholder="예: 2" min="0" required>
+        
+        <!-- ★ 차량 이용 선택 옵션이 '이용', '미이용'으로 수정되었습니다 -->
         <label>🚌 어린이집 차량 이용 여부</label>
         <select id="carUsed">
-          <option value="이용">이용해요</option>
-          <option value="미이용">미이용해요</option>
+          <option value="이용">이용</option>
+          <option value="미이용">미이용</option>
         </select>
         
         <button type="submit" class="btn">⭐ 일정 제출하기 ⭐</button>
