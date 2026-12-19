@@ -1,312 +1,22 @@
-<!DOCTYPE html>
-<html lang="ko">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>🌈 무지개 어린이집 일정 관리</title>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --primary: #f472b6; /* 러블리 딸기우유 핑크 */
-      --primary-hover: #db2777;
-      --bg-gradient: linear-gradient(135deg, #fffbeb 0%, #e0f2fe 50%, #fae8ff 100%); /* 노랑-파랑-분홍 무지개빛 */
-      --card-bg: #ffffff;
-      --text: #4f46e5; /* 귀여운 네이비 블루 톤 */
-      --border: #fbcfe8; /* 부드러운 살구 핑크선 */
-    }
-    body {
-      font-family: 'Noto Sans KR', sans-serif;
-      background: var(--bg-gradient);
-      color: #334155;
-      margin: 0;
-      padding: 16px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 100vh;
-      box-sizing: border-box;
-    }
-    .container {
-      background-color: var(--card-bg);
-      width: 100%;
-      max-width: 440px;
-      padding: 24px;
-      border-radius: 32px; /* 아주 둥글둥글한 구름 느낌 */
-      border: 5px solid #fef3c7; /* 부드러운 파스텔 오렌지 테두리 */
-      box-shadow: 0 15px 35px rgba(244, 114, 182, 0.08), 0 4px 12px rgba(0, 0, 0, 0.01);
-      box-sizing: border-box;
-      position: relative;
-    }
-    /* 귀여운 데코레이션 */
-    .container::before {
-      content: "🌈";
-      position: absolute;
-      top: -20px;
-      right: 20px;
-      font-size: 32px;
-    }
-    h3 {
-      margin-top: 0;
-      font-size: 21px;
-      font-weight: 700;
-      color: #ec4899;
-      margin-bottom: 24px;
-      text-align: center;
-    }
-    .step { display: none; }
-    .step.active { display: block; }
-    .btn {
-      width: 100%;
-      padding: 15px;
-      background: linear-gradient(135deg, #fb7185 0%, #f472b6 100%); /* 따뜻한 러블리 그라데이션 */
-      color: white;
-      border: none;
-      border-radius: 20px; /* 한층 둥글게 */
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      margin-bottom: 12px;
-      box-shadow: 0 6px 15px rgba(244, 114, 182, 0.25);
-    }
-    .btn:hover {
-      background: linear-gradient(135deg, #f43f5e 0%, #db2777 100%);
-      transform: scale(1.02); /* 버튼이 뿅 커지는 느낌 */
-    }
-    .btn-secondary {
-      background: #cbd5e1;
-      color: #475569;
-      box-shadow: none;
-    }
-    .btn-secondary:hover {
-      background: #94a3b8;
-      transform: none;
-    }
-    /* 영아/유아반 버튼용 파스텔 핑크 테마 */
-    #classButtons button {
-      background-color: #fff1f2;
-      color: #be123c;
-      border: 2px solid #fecdd3;
-      box-shadow: 0 4px 10px rgba(254, 205, 211, 0.2);
-    }
-    #classButtons button:hover {
-      background: linear-gradient(135deg, #fda4af 0%, #f472b6 100%);
-      color: white;
-      border-color: transparent;
-    }
-    label {
-      display: block;
-      font-size: 14px;
-      font-weight: 700;
-      margin-bottom: 8px;
-      color: #4f46e5; /* 아기자기한 색감 */
-    }
-    input, select {
-      width: 100%;
-      padding: 12px 16px;
-      border: 2px solid var(--border);
-      border-radius: 14px;
-      font-size: 15px;
-      box-sizing: border-box;
-      margin-bottom: 18px;
-      transition: all 0.2s ease;
-      background-color: #fffafb;
-    }
-    input:focus, select:focus {
-      outline: none;
-      border-color: #f472b6;
-      box-shadow: 0 0 0 4px rgba(244, 114, 182, 0.15);
-      background-color: #ffffff;
-    }
-    .info-tag {
-      display: block;
-      font-size: 13px;
-      color: #db2777;
-      font-weight: 700;
-      background: #fff1f2;
-      padding: 10px 14px;
-      border-radius: 12px;
-      margin-bottom: 20px;
-      text-align: center;
-      border: 1px dashed #fca5a5;
-    }
-    
-    /* 입체적이고 귀여운 커스텀 시간 선택기 */
-    .time-input-group {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 18px;
-    }
-    .time-input-group input {
-      margin-bottom: 0;
-      flex-grow: 1;
-    }
-    .time-input-group .btn-select {
-      width: 80px;
-      background-color: #fdf2f8;
-      color: #db2777;
-      border: 2px solid #fbcfe8;
-      border-radius: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-    .time-input-group .btn-select:hover {
-      background-color: #fce7f3;
-      transform: scale(1.05);
-    }
-    .picker-box {
-      display: none;
-      background: #fffbeb;
-      border: 2px dashed #fde68a;
-      border-radius: 18px;
-      padding: 14px;
-      margin-bottom: 18px;
-      gap: 8px;
-    }
-    .picker-box select {
-      flex: 1;
-      min-width: 0;
-      margin-bottom: 0;
-      font-size: 14px;
-      padding: 10px 4px;
-      border-color: #fde68a;
-    }
-    .picker-box .btn-confirm {
-      width: 100%;
-      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
-      color: white;
-      border: none;
-      border-radius: 10px;
-      padding: 10px;
-      margin-top: 10px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .picker-container {
-      display: flex;
-      flex-direction: column;
-      width: 100%;
-    }
-    .picker-selects {
-      display: flex;
-      gap: 6px;
-      width: 100%;
-    }
-
-    /* 달력 모양 실시간반별 현황판 디자인 */
-    .board-container {
-      margin-top: 24px;
-      padding-top: 16px;
-      border-top: 2px dashed var(--border);
-    }
-    .board-container h4 {
-      font-size: 15px;
-      color: #ec4899;
-      margin: 0 0 12px 0;
-      text-align: center;
-    }
-    .calendar-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-    .calendar-header span {
-      font-weight: 700;
-      font-size: 14px;
-      color: #4f46e5;
-    }
-    .calendar-header button {
-      background-color: #fff1f2;
-      border: 1px solid #fecdd3;
-      border-radius: 8px;
-      padding: 4px 8px;
-      cursor: pointer;
-      font-weight: 700;
-      font-size: 12px;
-      color: #be123c;
-    }
-    .calendar-header button:hover {
-      background-color: #fca5a5;
-      color: white;
-    }
-    .calendar-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 4px;
-      text-align: center;
-    }
-    .calendar-day-header {
-      font-weight: 700;
-      font-size: 11px;
-      padding: 4px 0;
-      background-color: #f1f5f9;
-      border-radius: 6px;
-      color: #475569;
-    }
-    .calendar-day-header:nth-child(1) { color: #ef4444; } /* 일요일 */
-    .calendar-day-header:nth-child(7) { color: #3b82f6; } /* 토요일 */
-    
-    .calendar-day-cell {
-      background-color: #fafbfe;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      min-height: 48px;
-      padding: 2px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-start;
-      box-sizing: border-box;
-    }
-    .calendar-day-cell.empty {
-      background-color: transparent;
-      border: none;
-    }
-    .day-num {
-      font-weight: 700;
-      font-size: 10px;
-      color: #64748b;
-      margin-bottom: 2px;
-    }
-    /* 달력 이벤트 스티커 */
-    .cal-event-label {
-      font-size: 8px;
-      font-weight: 700;
-      background-color: #ffe4e6;
-      color: #be123c;
-      border-radius: 4px;
-      padding: 1px 2px;
-      margin-top: 1px;
-      width: 100%;
-      box-sizing: border-box;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      text-align: center;
-    }
-  </style>
-</head>
-<body>
-
+<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>🌈 무지개 어린이집 일정</title><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet"><style>:root{--primary:#f472b6;--primary-hover:#db2777;--bg-gradient:linear-gradient(135deg,#fffbeb 0%,#e0f2fe 50%,#fae8ff 100%);--card-bg:#ffffff;--text:#4f46e5;--border:#fbcfe8;}body{font-family:'Noto Sans KR',sans-serif;background:var(--bg-gradient);color:#334155;margin:0;padding:16px;display:flex;justify-content:center;align-items:center;min-height:100vh;box-sizing:border-box;}.container{background-color:var(--card-bg);width:100%;max-width:440px;padding:24px;border-radius:32px;border:5px solid #fef3c7;box-shadow:0 15px 35px rgba(244,114,182,0.08);box-sizing:border-box;position:relative;}.container::before{content:"🌈";position:absolute;top:-20px;right:20px;font-size:32px;}h3{margin-top:0;font-size:21px;font-weight:700;color:#ec4899;margin-bottom:24px;text-align:center;}.step{display:none;}.step.active{display:block;}.btn{width:100%;padding:15px;background:linear-gradient(135deg,#fb7185 0%,#f472b6 100%);color:white;border:none;border-radius:20px;font-size:16px;font-weight:700;cursor:pointer;transition:all 0.2s ease;margin-bottom:12px;box-shadow:0 6px 15px rgba(244,114,182,0.25);}.btn:hover{background:linear-gradient(135deg,#f43f5e 0%,#db2777 100%);transform:scale(1.02);}.btn-secondary{background:#cbd5e1;color:#475569;box-shadow:none;}.btn-secondary:hover{background:#94a3b8;transform:none;}#classButtons button{background-color:#fff1f2;color:#be123c;border:2px solid #fecdd3;box-shadow:0 4px 10px rgba(254,205,211,0.2);}#classButtons button:hover{background:linear-gradient(135deg,#fda4af 0%,#f472b6 100%);color:white;border-color:transparent;}label{display:block;font-size:14px;font-weight:700;margin-bottom:8px;color:#4f46e5;}input,select{width:100%;padding:12px 16px;border:2px solid var(--border);border-radius:14px;font-size:15px;box-sizing:border-box;margin-bottom:18px;background-color:#fffafb;}input:focus,select:focus{outline:none;border-color:#f472b6;box-shadow:0 0 0 4px rgba(244,114,182,0.15);background-color:#ffffff;}.info-tag{display:block;font-size:13px;color:#db2777;font-weight:700;background:#fff1f2;padding:10px 14px;border-radius:12px;margin-bottom:20px;text-align:center;border:1px dashed #fca5a5;}.time-input-group{display:flex;gap:8px;margin-bottom:18px;}.time-input-group input{margin-bottom:0;flex-grow:1;}.time-input-group .btn-select{width:80px;background-color:#fdf2f8;color:#db2777;border:2px solid #fbcfe8;border-radius:14px;font-weight:700;cursor:pointer;}.picker-box{display:none;background:#fffbeb;border:2px dashed #fde68a;border-radius:18px;padding:14px;margin-bottom:18px;gap:8px;}.picker-box select{flex:1;min-width:0;margin-bottom:0;font-size:14px;padding:10px 4px;border-color:#fde68a;}.picker-box .btn-confirm{width:100%;background:linear-gradient(135deg,#fbbf24 0%,#f59e0b 100%);color:white;border:none;border-radius:10px;padding:10px;margin-top:10px;font-weight:700;}.picker-container{display:flex;flex-direction:column;width:100%;}.picker-selects{display:flex;gap:6px;width:100%;}.board-container{margin-top:24px;padding-top:16px;border-top:2px dashed var(--border);}.board-container h4{font-size:15px;color:#ec4899;margin:0 0 12px 0;text-align:center;}.calendar-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}.calendar-header span{font-weight:700;font-size:14px;color:#4f46e5;}.calendar-header button{background-color:#fff1f2;border:1px solid #fecdd3;border-radius:8px;padding:4px 8px;cursor:pointer;font-weight:700;font-size:12px;color:#be123c;}.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;}.calendar-day-header{font-weight:700;font-size:11px;padding:4px 0;background-color:#f1f5f9;border-radius:6px;color:#475569;}.calendar-day-header:nth-child(1){color:#ef4444;}.calendar-day-header:nth-child(7){color:#3b82f6;}.calendar-day-cell{background-color:#fafbfe;border:1px solid var(--border);border-radius:8px;min-height:48px;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;box-sizing:border-box;}.calendar-day-cell.empty{background-color:transparent;border:none;}.day-num{font-weight:700;font-size:10px;color:#64748b;margin-bottom:2px;}
+    /* [변경] 활동별 이벤트 스티커 색상 지정 */
+    .cal-event-label{font-size:8px;font-weight:700;border-radius:4px;padding:1px 2px;margin-top:1px;width:100%;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;}
+    .cal-event-label.gwangju{background-color:#ffe0b2;color:#e65100;}
+    .cal-event-label.forest{background-color:#c8e6c9;color:#1b5e20;}
+    .cal-event-label.musical{background-color:#e1bee7;color:#4a148c;}
+  </style></head><body>
   <div class="container">
-    <!-- 1단계: 기관 선택 -->
     <div id="step1" class="step active">
-      <h3>🎈 무지개어린이집 반별 일정 관리 🎈</h3>
+      <h3>🎈 무지개어린이집 일정 관리 🎈</h3>
       <button class="btn inst-btn" data-inst="무지개어린이집">🌈 무지개어린이집</button>
       <button class="btn inst-btn" data-inst="우리무지개어린이집">⭐ 우리무지개어린이집</button>
     </div>
-
-    <!-- 2단계: 반 선택 -->
     <div id="step2" class="step">
       <h3>🐥 어떤 반 일정을 채울까요?</h3>
       <span class="info-tag" id="curInst"></span>
       <div id="classButtons"></div>
       <button class="btn btn-secondary back-btn" data-target="1">처음 화면으로</button>
     </div>
-
-    <!-- 3단계: 카테고리 선택 -->
     <div id="step3" class="step">
       <h3>🎨 어떤 활동 일정을 채울까요?</h3>
       <span class="info-tag" id="curClass"></span>
@@ -315,88 +25,43 @@
       <button class="btn act-btn" data-act="뮤지컬">🎭 뮤지컬관람</button>
       <button class="btn btn-secondary back-btn" data-target="2">이전으로</button>
     </div>
-
-    <!-- 4단계: 달력 및 상세 폼 입력 -->
     <div id="step4" class="step">
       <h3>✍️ 상세 일정을 입력해요</h3>
       <span class="info-tag" id="curAct"></span>
       <form id="scheduleForm">
-        <label>📅 날짜 선택</label>
-        <input type="date" id="date" required>
-        
-        <!-- 출발 시간 (커스텀 시간 선택기) -->
+        <label>📅 날짜 선택</label><input type="date" id="date" required>
         <label>⏰ 출발 시간</label>
         <div class="time-input-group">
           <input type="text" id="depTime" placeholder="출발 시간 선택" readonly required>
           <button type="button" class="btn-select" onclick="togglePicker('depPicker')">선택</button>
         </div>
         <div id="depPicker" class="picker-box">
-          <div class="picker-container">
-            <div class="picker-selects">
-              <select id="depAMPM">
-                <option value="오전">오전</option>
-                <option value="오후">오후</option>
-              </select>
-              <select id="depHour" class="hour-select"></select>
-              <select id="depMin" class="min-select"></select>
-            </div>
-            <button type="button" class="btn-confirm" onclick="setConfirmedTime('depTime', 'depPicker', 'depAMPM', 'depHour', 'depMin')">선택 완료! 🌟</button>
-          </div>
+          <div class="picker-container"><div class="picker-selects"><select id="depAMPM"><option value="오전">오전</option><option value="오후">오후</option></select><select id="depHour" class="hour-select"></select><select id="depMin" class="min-select"></select></div><button type="button" class="btn-confirm" onclick="setConfirmedTime('depTime','depPicker','depAMPM','depHour','depMin')">선택 완료!</button></div>
         </div>
-
-        <!-- 원 도착 시간 (커스텀 시간 선택기) -->
         <label>🏫 원 도착 시간</label>
         <div class="time-input-group">
           <input type="text" id="arrTime" placeholder="도착 시간 선택" readonly required>
           <button type="button" class="btn-select" onclick="togglePicker('arrPicker')">선택</button>
         </div>
         <div id="arrPicker" class="picker-box">
-          <div class="picker-container">
-            <div class="picker-selects">
-              <select id="arrAMPM">
-                <option value="오전">오전</option>
-                <option value="오후">오후</option>
-              </select>
-              <select id="arrHour" class="hour-select"></select>
-              <select id="arrMin" class="min-select"></select>
-            </div>
-            <button type="button" class="btn-confirm" onclick="setConfirmedTime('arrTime', 'arrPicker', 'arrAMPM', 'arrHour', 'arrMin')">선택 완료! 🌟</button>
-          </div>
+          <div class="picker-container"><div class="picker-selects"><select id="arrAMPM"><option value="오전">오전</option><option value="오후">오후</option></select><select id="arrHour" class="hour-select"></select><select id="arrMin" class="min-select"></select></div><button type="button" class="btn-confirm" onclick="setConfirmedTime('arrTime','arrPicker','arrAMPM','arrHour','arrMin')">선택 완료!</button></div>
         </div>
-
-        <label>🗺️ 다녀올 장소</label>
-        <input type="text" id="location" placeholder="장소 입력하기" required>
-        
+        <label>🗺️ 다녀올 장소</label><input type="text" id="location" required>
         <div id="gwangjuFields" style="display:none;">
-          <label>🎯 미션</label>
-          <input type="text" id="mission" placeholder="미션 내용 입력하기">
-          <label>🎒 사전활동</label>
-          <input type="text" id="preAct" placeholder="사전활동 입력하기">
-          <label>📝 사후활동</label>
-          <input type="text" id="postAct" placeholder="사후활동 입력하기">
+          <label>🎯 미션</label><input type="text" id="mission">
+          <label>🎒 사전활동</label><input type="text" id="preAct">
+          <label>📝 사후활동</label><input type="text" id="postAct">
         </div>
-
         <div id="commonFields" style="display:none;">
-          <label>💡 일정 주제</label>
-          <input type="text" id="topic" placeholder="오늘의 주제 입력하기">
+          <label>💡 일정 주제</label><input type="text" id="topic">
         </div>
-
-        <label>👨‍👩‍👧‍👦 참여하는 아동 인원수</label>
-        <input type="number" id="headcount" placeholder="예: 15" min="0" required>
-        <label>👩‍🏫 지원 교사 수 (명)</label>
-        <input type="number" id="teacher" placeholder="예: 2" min="0" required>
-        <label>🚌 어린이집 차량 이용 여부</label>
-        <select id="carUsed">
-          <option value="이용">이용</option>
-          <option value="미이용">미이용</option>
-        </select>
-        
+        <label>👨‍👩‍👧‍👦 참여 아동수</label><input type="number" id="headcount" min="0" required>
+        <label>👩‍🏫 지원 교사수</label><input type="number" id="teacher" min="0" required>
+        <label>🚌 차량 이용</label><select id="carUsed"><option value="이용">이용</option><option value="미이용">미이용</option></select>
         <button type="submit" class="btn">⭐ 일정 제출하기 ⭐</button>
         <button type="button" class="btn btn-secondary back-btn" data-target="3">이전으로</button>
       </form>
     </div>
-
-    <!-- ★ 실시간반별 현황판 (격자 달력형으로 업그레이드!) ★ -->
     <div class="board-container">
       <h4>📅 실시간 반별 현황판</h4>
       <div class="calendar-header">
@@ -409,98 +74,76 @@
   </div>
 
   <script type="module">
-    let db = null;
-    let globalSchedules = {};
-    let currentYear = new Date().getFullYear();
-    let currentMonth = new Date().getMonth(); // 0~11
+    let db=null,globalSchedules={};
+    
+    // [변경] URL 공유 파라미터(?month=YYYY-MM) 분석 후 달력 시작월 지정
+    const urlParams=new URLSearchParams(window.location.search);
+    const monthParam=urlParams.get('month');
+    let currentYear=new Date().getFullYear();
+    let currentMonth=new Date().getMonth();
 
-    try {
-      const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js");
-      const { getDatabase, ref, set, onValue } = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js");
+    if(monthParam&&monthParam.includes('-')){
+      const parts=monthParam.split('-');
+      currentYear=parseInt(parts[0],10);
+      currentMonth=parseInt(parts[1],10)-1;
+    }
 
-      const firebaseConfig = {
-        databaseURL: "https://sharing-the-daycare-schedule-default-rtdb.asia-southeast1.firebasedatabase.app"
-      };
-      const app = initializeApp(firebaseConfig);
-      db = getDatabase(app);
-
-      // 데이터가 변할 때마다 글로벌 객체에 저장하고 달력을 새로 그림
-      onValue(ref(db, "schedules"), (snapshot) => {
-        globalSchedules = snapshot.exists() ? snapshot.val() : {};
+    try{
+      const {initializeApp}=await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js");
+      const {getDatabase,ref,set,onValue}=await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js");
+      const firebaseConfig={databaseURL:"https://sharing-the-daycare-schedule-default-rtdb.asia-southeast1.firebasedatabase.app"};
+      const app=initializeApp(firebaseConfig);
+      db=getDatabase(app);
+      onValue(ref(db,"schedules"),(snapshot)=>{
+        globalSchedules=snapshot.exists()?snapshot.val():{};
         renderCalendar();
       });
+    }catch(e){console.error(e);}
 
-    } catch (e) {
-      console.error("Firebase 로딩 실패", e);
-      alert("⚠️ Firebase 연동에 실패했습니다. 네트워크를 확인해 주세요!");
-    }
-
-    // 달력 UI 그리기 함수
-    function renderCalendar() {
-      const grid = document.getElementById("calendarGrid");
-      const monthTitle = document.getElementById("calendarMonthTitle");
-      grid.innerHTML = "";
-
-      // 요일 헤더 그리기
-      const days = ["일", "월", "화", "수", "목", "금", "토"];
-      days.forEach(d => {
-        const h = document.createElement("div");
-        h.className = "calendar-day-header";
-        h.innerText = d;
-        grid.appendChild(h);
+    function renderCalendar(){
+      const grid=document.getElementById("calendarGrid"),monthTitle=document.getElementById("calendarMonthTitle");
+      grid.innerHTML="";
+      ["일","월","화","수","목","금","토"].forEach(d=>{
+        const h=document.createElement("div");h.className="calendar-day-header";h.innerText=d;grid.appendChild(h);
       });
-
-      monthTitle.innerText = `${currentYear}년 ${currentMonth + 1}월`;
-
-      const firstDayIndex = new Date(currentYear, currentMonth, 1).getDay();
-      const totalDays = new Date(currentYear, currentMonth + 1, 0).getDate();
-
-      // 시작 요일 앞의 빈칸 채우기
-      for (let i = 0; i < firstDayIndex; i++) {
-        const cell = document.createElement("div");
-        cell.className = "calendar-day-cell empty";
-        grid.appendChild(cell);
+      monthTitle.innerText=`${currentYear}년 ${currentMonth+1}월`;
+      const firstDayIndex=new Date(currentYear,currentMonth,1).getDay();
+      const totalDays=new Date(currentYear,currentMonth+1,0).getDate();
+      for(let i=0;i<firstDayIndex;i++){
+        const cell=document.createElement("div");cell.className="calendar-day-cell empty";grid.appendChild(cell);
       }
-
-      // 일자 셀 그리기
-      for (let day = 1; day <= totalDays; day++) {
-        const cell = document.createElement("div");
-        cell.className = "calendar-day-cell";
+      for(let day=1;day<=totalDays;day++){
+        const cell=document.createElement("div");cell.className="calendar-day-cell";
+        const num=document.createElement("span");num.className="day-num";num.innerText=day;cell.appendChild(num);
+        const formattedDate=`${currentYear}-${String(currentMonth+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+        const dayEvents=getEventsForDate(formattedDate);
         
-        const num = document.createElement("span");
-        num.className = "day-num";
-        num.innerText = day;
-        cell.appendChild(num);
-
-        // YYYY-MM-DD 포맷 맞추기
-        const formattedDate = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-        
-        // 해당 날짜에 잡힌 일정 탐색
-        const dayEvents = getEventsForDate(formattedDate);
-        dayEvents.forEach(ev => {
-          const lbl = document.createElement("div");
-          lbl.className = "cal-event-label";
-          // "반이름:축약활동" 형태로 라벨 생성 (예: 들꽃향기:탐방)
-          const shortAct = ev.act === "광주탐방" ? "탐방" : ev.act === "숲놀이" ? "숲" : "뮤지컬";
-          lbl.innerText = `${ev.cls}:${shortAct}`;
-          lbl.title = `[${ev.inst}] ${ev.cls}반: ${ev.act}`;
+        dayEvents.forEach(ev=>{
+          const lbl=document.createElement("div");
+          
+          // [변경] 활동별 클래스 동적 부여
+          let colorClass="";
+          if(ev.act==="광주탐방") colorClass="gwangju";
+          else if(ev.act==="숲놀이") colorClass="forest";
+          else if(ev.act==="뮤지컬") colorClass="musical";
+          
+          lbl.className=`cal-event-label ${colorClass}`;
+          const shortAct=ev.act==="광주탐방"?"탐방":ev.act==="숲놀이"?"숲":"뮤지컬";
+          lbl.innerText=`${ev.cls}:${shortAct}`;
+          lbl.title=`[${ev.inst}] ${ev.cls}반: ${ev.act}`;
           cell.appendChild(lbl);
         });
-
         grid.appendChild(cell);
       }
     }
 
-    // 특정 날짜의 일정 배열 가져오기
-    function getEventsForDate(targetDate) {
-      let events = [];
-      if (!globalSchedules) return events;
-      for (let inst in globalSchedules) {
-        for (let cls in globalSchedules[inst]) {
-          if (globalSchedules[inst][cls][targetDate]) {
-            const activities = globalSchedules[inst][cls][targetDate];
-            for (let act in activities) {
-              events.push({ inst, cls, act });
+    function getEventsForDate(targetDate){
+      let events=[];if(!globalSchedules)return events;
+      for(let inst in globalSchedules){
+        for(let cls in globalSchedules[inst]){
+          if(globalSchedules[inst][cls][targetDate]){
+            for(let act in globalSchedules[inst][cls][targetDate]){
+              events.push({inst,cls,act});
             }
           }
         }
@@ -508,138 +151,58 @@
       return events;
     }
 
-    // 달력 월 변경 글로벌 연결
-    window.prevMonth = () => {
-      currentMonth--;
-      if (currentMonth < 0) {
-        currentMonth = 11;
-        currentYear--;
-      }
-      renderCalendar();
-    };
+    window.prevMonth=()=>{currentMonth--;if(currentMonth<0){currentMonth=11;currentYear--;}renderCalendar();};
+    window.nextMonth=()=>{currentMonth++;if(currentMonth>11){currentMonth=0;currentYear++;}renderCalendar();};
 
-    window.nextMonth = () => {
-      currentMonth++;
-      if (currentMonth > 11) {
-        currentMonth = 0;
-        currentYear++;
-      }
-      renderCalendar();
-    };
+    let selInst="",selClass="",selAct="";
+    const classData={"무지개어린이집":["아기참새","초롱이슬","은빛물결","드림반"],"우리무지개어린이집":["들꽃향기","푸른하늘","푸른바다","아침햇살","고운햇살","파도소리","다짐반","모둠반"]};
 
-    let selInst = "", selClass = "", selAct = "";
-    const classData = {
-      "무지개어린이집": ["아기참새", "초롱이슬", "은빛물결", "드림반"],
-      "우리무지개어린이집": ["들꽃향기", "푸른하늘", "푸른바다", "아침햇살", "고운햇살", "파도소리", "다짐반", "모둠반"]
-    };
-
-    function initTimeSelectors() {
-      let hourOptions = "";
-      for (let i = 0; i < 12; i++) {
-        hourOptions += `<option value="${i}">${i}시</option>`;
-      }
-      document.querySelectorAll(".hour-select").forEach(el => el.innerHTML = hourOptions);
-
-      let minOptions = "";
-      for (let i = 0; i < 60; i += 5) {
-        minOptions += `<option value="${i}">${i}분</option>`;
-      }
-      document.querySelectorAll(".min-select").forEach(el => el.innerHTML = minOptions);
+    function initTimeSelectors(){
+      let h="",m="";
+      for(let i=0;i<12;i++) h+=`<option value="${i}">${i}시</option>`;
+      for(let i=0;i<60;i+=5) m+=`<option value="${i}">${i}분</option>`;
+      document.querySelectorAll(".hour-select").forEach(el=>el.innerHTML=h);
+      document.querySelectorAll(".min-select").forEach(el=>el.innerHTML=m);
     }
     initTimeSelectors();
 
-    window.togglePicker = (pickerId) => {
-      const picker = document.getElementById(pickerId);
-      picker.style.display = picker.style.display === "flex" ? "none" : "flex";
+    window.togglePicker=(id)=>{const p=document.getElementById(id);p.style.display=p.style.display==="flex"?"none":"flex";};
+    window.setConfirmedTime=(inputId,pickerId,ampmId,hourId,minId)=>{
+      document.getElementById(inputId).value=`${document.getElementById(ampmId).value} ${document.getElementById(hourId).value}시 ${document.getElementById(minId).value}분`;
+      document.getElementById(pickerId).style.display="none";
     };
+    function changeStep(s){document.querySelectorAll('.step').forEach(d=>d.classList.remove('active'));document.getElementById(`step${s}`).classList.add('active');}
 
-    window.setConfirmedTime = (inputId, pickerId, ampmId, hourId, minId) => {
-      const ampm = document.getElementById(ampmId).value;
-      const hour = document.getElementById(hourId).value;
-      const min = document.getElementById(minId).value;
-      
-      document.getElementById(inputId).value = `${ampm} ${hour}시 ${min}분`;
-      document.getElementById(pickerId).style.display = "none";
-    };
-
-    function changeStep(stepNum) {
-      document.querySelectorAll('.step').forEach(div => div.classList.remove('active'));
-      document.getElementById(`step${stepNum}`).classList.add('active');
-    }
-
-    document.querySelectorAll(".inst-btn").forEach(btn => {
-      btn.addEventListener("click", (e) => {
-        selInst = e.target.getAttribute("data-inst").replace(/[^가-힣]/g, ""); // 이모지 제거
-        document.getElementById("curInst").innerText = "🌸 선택된 기관: " + selInst;
-        
-        const btnArea = document.getElementById("classButtons");
-        btnArea.innerHTML = "";
-        classData[selInst].forEach(cls => {
-          const classBtn = document.createElement("button");
-          classBtn.className = "btn";
-          classBtn.innerText = `🐣 ${cls}`;
-          classBtn.addEventListener("click", () => {
-            selClass = cls;
-            document.getElementById("curClass").innerText = `선택: ${selInst} ➔ ${cls}`;
-            changeStep(3);
-          });
-          btnArea.appendChild(classBtn);
-        });
-        changeStep(2);
+    document.querySelectorAll(".inst-btn").forEach(b=>b.addEventListener("click",(e)=>{
+      selInst=e.target.getAttribute("data-inst").replace(/[^가-힣]/g,"");
+      document.getElementById("curInst").innerText="🌸 선택: "+selInst;
+      const area=document.getElementById("classButtons");area.innerHTML="";
+      classData[selInst].forEach(cls=>{
+        const btn=document.createElement("button");btn.className="btn";btn.innerText=`🐣 ${cls}`;
+        btn.addEventListener("click",()=>{selClass=cls;document.getElementById("curClass").innerText=`${selInst} ➔ ${cls}`;changeStep(3);});
+        area.appendChild(btn);
       });
-    });
+      changeStep(2);
+    }));
 
-    document.querySelectorAll(".act-btn").forEach(btn => {
-      btn.addEventListener("click", (e) => {
-        selAct = e.target.closest("button").getAttribute("data-act");
-        document.getElementById("curAct").innerText = `선택: ${selInst} ➔ ${selClass} ➔ ${selAct}`;
-        document.getElementById("gwangjuFields").style.display = selAct === '광주탐방' ? 'block' : 'none';
-        document.getElementById("commonFields").style.display = selAct !== '광주탐방' ? 'block' : 'none';
-        changeStep(4);
-      });
-    });
+    document.querySelectorAll(".act-btn").forEach(b=>b.addEventListener("click",(e)=>{
+      selAct=e.target.closest("button").getAttribute("data-act");
+      document.getElementById("curAct").innerText=`${selInst} ➔ ${selClass} ➔ ${selAct}`;
+      document.getElementById("gwangjuFields").style.display=selAct==='광주탐방'?'block':'none';
+      document.getElementById("commonFields").style.display=selAct!=='광주탐방'?'block':'none';
+      changeStep(4);
+    }));
 
-    document.querySelectorAll(".back-btn").forEach(btn => {
-      btn.addEventListener("click", (e) => {
-        const target = e.target.getAttribute("data-target");
-        changeStep(target);
-      });
-    });
+    document.querySelectorAll(".back-btn").forEach(b=>b.addEventListener("click",(e)=>changeStep(e.target.getAttribute("data-target"))));
 
-    document.getElementById("scheduleForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!db) {
-        alert("데이터베이스 연결을 완료하지 못했습니다.");
-        return;
-      }
-
-      const { ref, set } = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js");
-      const date = document.getElementById("date").value;
-      const data = {
-        depTime: document.getElementById("depTime").value,
-        arrTime: document.getElementById("arrTime").value,
-        location: document.getElementById("location").value,
-        headcount: document.getElementById("headcount").value,
-        teacher: document.getElementById("teacher").value,
-        carUsed: document.getElementById("carUsed").value
-      };
-
-      if (selAct === "광주탐방") {
-        data.mission = document.getElementById("mission").value;
-        data.preAct = document.getElementById("preAct").value;
-        data.postAct = document.getElementById("postAct").value;
-      } else {
-        data.topic = document.getElementById("topic").value;
-      }
-
-      set(ref(db, `schedules/${selInst}/${selClass}/${date}/${selAct}`), data)
-        .then(() => {
-          alert("예쁜 우리 아이 일정이 무지개 서랍에 잘 담겼어요! 🎉");
-          document.getElementById("scheduleForm").reset();
-          changeStep(1);
-        })
-        .catch(err => alert("저장 실패: " + err.message));
+    document.getElementById("scheduleForm").addEventListener("submit",async(e)=>{
+      e.preventDefault();if(!db)return;
+      const {ref,set}=await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js");
+      const date=document.getElementById("date").value;
+      const data={depTime:document.getElementById("depTime").value,arrTime:document.getElementById("arrTime").value,location:document.getElementById("location").value,headcount:document.getElementById("headcount").value,teacher:document.getElementById("teacher").value,carUsed:document.getElementById("carUsed").value};
+      if(selAct==="광주탐방"){data.mission=document.getElementById("mission").value;data.preAct=document.getElementById("preAct").value;data.postAct=document.getElementById("postAct").value;}
+      else{data.topic=document.getElementById("topic").value;}
+      set(ref(db,`schedules/${selInst}/${selClass}/${date}/${selAct}`),data).then(()=>{alert("등록 완료! 🎉");document.getElementById("scheduleForm").reset();changeStep(1);});
     });
   </script>
-</body>
-</html>
+</body></html>
