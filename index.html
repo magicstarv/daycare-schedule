@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8"><title>어린이집 일정</title>
+  <style>
+    body { font-family: sans-serif; padding: 20px; background: #f9f9f9; }
+    .item { background: white; padding: 15px; margin-bottom: 10px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+  </style>
+</head>
+<body>
+  <h2>📅 어린이집 탐방 일정</h2>
+  <div id="list">일정을 불러오는 중...</div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDkHHMi8XrOs93nptQT09N0AZw2AUpPcvc",
+      authDomain: "sharing-the-daycare-schedule.firebaseapp.com",
+      databaseURL: https://sharing-the-daycare-schedule-default-rtdb.asia-southeast1.firebasedatabase.app/
+      projectId: "sharing-the-daycare-schedule",
+      storageBucket: "sharing-the-daycare-schedule.firebasestorage.app",
+      messagingSenderId: "273331934198",
+      appId: "1:273331934198:web:d13b73bebdacd3f257add7"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    onValue(ref(db, "광주탐방일정"), (snapshot) => {
+      const listDiv = document.getElementById("list");
+      listDiv.innerHTML = "";
+      if (!snapshot.exists()) { listDiv.innerHTML = "등록된 일정이 없습니다."; return; }
+      snapshot.forEach((child) => {
+        const data = child.val();
+        listDiv.innerHTML += `<div class="item"><strong>[${data.date}]</strong> ${data.title}</div>`;
+      });
+    });
+  </script>
+</body>
+</html>
