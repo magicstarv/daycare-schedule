@@ -1,47 +1,184 @@
 <!DOCTYPE html>
-<html>
+<html lang="ko">
 <head>
-  <meta charset="UTF-8"><title>일정 등록 관리자</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🔐 무지개 어린이집 관리자 모드</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
-    body { font-family: sans-serif; padding: 20px; }
-    input, button { padding: 10px; margin: 5px 0; display: block; width: 250px; border-radius: 4px; border: 1px solid #ccc; }
-    button { background: #4CAF50; color: white; border: none; cursor: pointer; }
+    :root {
+      --primary: #64748b; /* 조금 더 신뢰감을 주는 슬레이트 그레이 */
+      --primary-hover: #475569;
+      --bg-gradient: linear-gradient(135deg, #fffbeb 0%, #e0f2fe 50%, #fae8ff 100%);
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --border: #cbd5e1;
+    }
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text);
+      margin: 0;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      box-sizing: border-box;
+    }
+    .container {
+      background-color: var(--card-bg);
+      width: 100%;
+      max-width: 440px;
+      padding: 28px;
+      border-radius: 32px;
+      border: 5px solid #fef3c7;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.05);
+      box-sizing: border-box;
+      position: relative;
+    }
+    h3 {
+      margin-top: 0;
+      font-size: 21px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 24px;
+      text-align: center;
+    }
+    .btn {
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%); /* 성공을 뜻하는 녹색 그라데이션 */
+      color: white;
+      border: none;
+      border-radius: 20px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      margin-bottom: 12px;
+      box-shadow: 0 6px 15px rgba(16, 185, 129, 0.2);
+    }
+    .btn:hover {
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      transform: scale(1.02);
+    }
+    .btn-danger {
+      background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);
+      box-shadow: 0 6px 15px rgba(244, 63, 94, 0.2);
+    }
+    .btn-danger:hover {
+      background: linear-gradient(135deg, #e11d48 0%, #be123c 100%);
+    }
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #475569;
+    }
+    input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      font-size: 15px;
+      box-sizing: border-box;
+      margin-bottom: 18px;
+      text-align: center;
+    }
   </style>
 </head>
 <body>
-  <h2>✍️ 새 일정 등록하기</h2>
-  <input id="date" type="date">
-  <input id="title" placeholder="일정 내용을 입력하세요">
-  <button id="addBtn">일정 등록</button>
+
+  <div class="container">
+    <!-- 로그인 화면 -->
+    <div id="loginSection">
+      <h3>🔑 관리자 인증</h3>
+      <label>관리자 암호를 입력해 주세요</label>
+      <input type="password" id="adminPassword" placeholder="••••">
+      <button class="btn" onclick="checkPassword()" style="background: var(--primary);">로그인</button>
+    </div>
+
+    <!-- 인증 성공 시 보일 관리자 메뉴 -->
+    <div id="adminSection" style="display: none;">
+      <h3>⚙️ 관리자 업무 메뉴</h3>
+      <button class="btn" onclick="exportSchedulesToExcel()">📄 전체 일정 엑셀(CSV) 다운로드</button>
+      <button class="btn btn-danger" onclick="resetAllSchedules()">🧹 전체 일정 초기화</button>
+    </div>
+  </div>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-    import { getDatabase, ref, push, set } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+    let db = null;
+    try {
+      const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js");
+      const { getDatabase, ref, get, set } = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js");
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyDkHHMi8XrOs93nptQT09N0AZw2AUpPcvc",
-      authDomain: "sharing-the-daycare-schedule.firebaseapp.com",
-      databaseURL: "https://sharing-the-daycare-schedule-default-rtdb.asia-southeast1.firebasedatabase.app/",
-      projectId: "sharing-the-daycare-schedule",
-      storageBucket: "sharing-the-daycare-schedule.firebasestorage.app",
-      messagingSenderId: "273331934198",
-      appId: "1:273331934198:web:d13b73bebdacd3f257add7"
-    };
+      const firebaseConfig = {
+        databaseURL: "https://sharing-the-daycare-schedule-default-rtdb.asia-southeast1.firebasedatabase.app"
+      };
+      const app = initializeApp(firebaseConfig);
+      db = getDatabase(app);
 
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
+      // 1. 패스워드 확인 함수
+      window.checkPassword = () => {
+        const pw = document.getElementById("adminPassword").value;
+        if (pw === "rainbow1234") { // 비밀번호 설정
+          document.getElementById("loginSection").style.display = "none";
+          document.getElementById("adminSection").style.display = "block";
+        } else {
+          alert("❌ 비밀번호가 다릅니다!");
+        }
+      };
 
-    document.getElementById("addBtn").addEventListener("click", () => {
-      const date = document.getElementById("date").value;
-      const title = document.getElementById("title").value;
-      if (!date || !title) return alert("날짜와 내용을 모두 입력해 주세요!");
+      // 2. 엑셀 다운로드 함수
+      window.exportSchedulesToExcel = async () => {
+        const snapshot = await get(ref(db, "schedules"));
+        if (!snapshot.exists()) {
+          alert("등록된 일정 데이터가 없습니다!");
+          return;
+        }
 
-      set(push(ref(db, "광주탐방일정")), { date, title })
-        .then(() => {
-          alert("일정이 성공적으로 등록되었습니다!");
-          document.getElementById("title").value = "";
-        });
-    });
+        const data = snapshot.val();
+        let csvContent = "\uFEFF어린이집,반이름,날짜,활동종류,출발시간,도착시간,장소,아동수,지원교사수,차량이용,미션,사전활동,사후활동,주제\n";
+
+        for (let inst in data) {
+          for (let cls in data[inst]) {
+            for (let date in data[inst][cls]) {
+              for (let act in data[inst][cls][date]) {
+                const item = data[inst][cls][date][act];
+                csvContent += `"${inst}","${cls}","${date}","${act}","${item.depTime}","${item.arrTime}","${item.location}","${item.headcount}명","${item.teacher}명","${item.carUsed}","${item.mission || '-'}","${item.preAct || '-'}","${item.postAct || '-'}","${item.topic || '-'}"\n`;
+              }
+            }
+          }
+        }
+
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.setAttribute("download", `어린이집_일정_종합_${new Date().toISOString().split('T')[0]}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      };
+
+      // 3. 전체 일정 초기화 함수
+      window.resetAllSchedules = async () => {
+        const confirmFirst = confirm("⚠️ 정말로 모든 일정을 삭제하시겠습니까?\n이 작업은 절대 되돌릴 수 없습니다.");
+        if (confirmFirst) {
+          set(ref(db, "schedules"), null)
+            .then(() => {
+              alert("모든 일정이 완벽히 삭제되었습니다.🧹");
+              location.reload(); // 새로고침해서 뒤로 이동
+            })
+            .catch(err => alert("삭제 실패: " + err.message));
+        }
+      };
+
+    } catch (e) {
+      console.error("Firebase 로딩 실패", e);
+      alert("⚠️ Firebase 연동 실패. 인터넷 연결을 확인해 주세요.");
+    }
   </script>
 </body>
 </html>
