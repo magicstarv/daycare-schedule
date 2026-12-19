@@ -35,65 +35,22 @@
       border: 5px solid #fef3c7;
       box-shadow: 0 15px 35px rgba(0, 0, 0, 0.05);
       box-sizing: border-box;
-      position: relative;
     }
-    h3 {
-      margin-top: 0;
-      font-size: 21px;
-      font-weight: 700;
-      color: #334155;
-      margin-bottom: 24px;
-      text-align: center;
-    }
+    h3 { margin-top: 0; font-size: 21px; font-weight: 700; color: #334155; margin-bottom: 24px; text-align: center; }
     .btn {
-      width: 100%;
-      padding: 15px;
-      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-      color: white;
-      border: none;
-      border-radius: 20px;
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      margin-bottom: 12px;
-      box-shadow: 0 6px 15px rgba(16, 185, 129, 0.2);
+      width: 100%; padding: 15px; background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: white; border: none; border-radius: 20px; font-size: 16px; font-weight: 700;
+      cursor: pointer; transition: all 0.2s ease; margin-bottom: 12px; box-shadow: 0 6px 15px rgba(16, 185, 129, 0.2);
     }
-    .btn:hover {
-      background: linear-gradient(135deg, #059669 0%, #047857 100%);
-      transform: scale(1.02);
-    }
-    .btn-word {
-      background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); /* 문서 작성을 의미하는 블루 톤 */
-      box-shadow: 0 6px 15px rgba(59, 130, 246, 0.2);
-    }
-    .btn-word:hover {
-      background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
-    }
-    .btn-danger {
-      background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);
-      box-shadow: 0 6px 15px rgba(244, 63, 94, 0.2);
-    }
-    .btn-danger:hover {
-      background: linear-gradient(135deg, #e11d48 0%, #be123c 100%);
-    }
-    label {
-      display: block;
-      font-size: 14px;
-      font-weight: 700;
-      margin-bottom: 8px;
-      color: #475569;
-    }
-    input {
-      width: 100%;
-      padding: 12px 16px;
-      border: 2px solid var(--border);
-      border-radius: 14px;
-      font-size: 15px;
-      box-sizing: border-box;
-      margin-bottom: 18px;
-      text-align: center;
-    }
+    .btn:hover { background: linear-gradient(135deg, #059669 0%, #047857 100%); transform: scale(1.02); }
+    .btn-word { background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); box-shadow: 0 6px 15px rgba(59, 130, 246, 0.2); }
+    .btn-word:hover { background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%); }
+    .btn-share { background: linear-gradient(135deg, #a855f7 0%, #7e22ce 100%); box-shadow: 0 6px 15px rgba(168, 85, 247, 0.2); }
+    .btn-share:hover { background: linear-gradient(135deg, #7e22ce 0%, #6b21a8 100%); }
+    .btn-danger { background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%); box-shadow: 0 6px 15px rgba(244, 63, 94, 0.2); }
+    .btn-danger:hover { background: linear-gradient(135deg, #e11d48 0%, #be123c 100%); }
+    label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 8px; color: #475569; }
+    input { width: 100%; padding: 12px 16px; border: 2px solid var(--border); border-radius: 14px; font-size: 15px; box-sizing: border-box; margin-bottom: 18px; text-align: center; }
   </style>
 </head>
 <body>
@@ -110,6 +67,14 @@
     <!-- 인증 성공 시 보일 관리자 메뉴 -->
     <div id="adminSection" style="display: none;">
       <h3>⚙️ 관리자 업무 메뉴</h3>
+      
+      <!-- [추가] 공유할 월 선택 및 클립보드 복사 영역 -->
+      <div style="background: #f8fafc; border: 2px dashed #cbd5e1; padding: 16px; border-radius: 20px; margin-bottom: 18px;">
+        <label>📅 공유할 월 선택</label>
+        <input type="month" id="shareMonth" style="margin-bottom: 10px;">
+        <button class="btn btn-share" onclick="copyShareLink()">🔗 선택한 월 공유 링크 복사</button>
+      </div>
+
       <button class="btn btn-word" onclick="exportSchedulesToWord()">📝 전체 일정 한글/워드 문서(표) 다운로드</button>
       <button class="btn" onclick="exportSchedulesToExcel()">📄 전체 일정 엑셀(CSV) 다운로드</button>
       <button class="btn btn-danger" onclick="resetAllSchedules()">🧹 전체 일정 초기화</button>
@@ -128,10 +93,13 @@
       const app = initializeApp(firebaseConfig);
       db = getDatabase(app);
 
-      // 1. 패스워드 확인 함수
+      // 오늘 날짜 기준 년-월 기본값 세팅
+      document.getElementById("shareMonth").value = new Date().toISOString().slice(0, 7);
+
+      // 패스워드 확인
       window.checkPassword = () => {
         const pw = document.getElementById("adminPassword").value;
-        if (pw === "rainbow1234") { // 비밀번호 설정
+        if (pw === "rainbow1234") {
           document.getElementById("loginSection").style.display = "none";
           document.getElementById("adminSection").style.display = "block";
         } else {
@@ -139,17 +107,25 @@
         }
       };
 
-      // 2. 한글/워드 호환 문서(표) 다운로드 함수
-      window.exportSchedulesToWord = async () => {
-        const snapshot = await get(ref(db, "schedules"));
-        if (!snapshot.exists()) {
-          alert("등록된 일정 데이터가 없습니다!");
+      // [추가] 클립보드 복사 기능
+      window.copyShareLink = () => {
+        const selectedMonth = document.getElementById("shareMonth").value;
+        if (!selectedMonth) {
+          alert("공유할 월을 먼저 선택해 주세요!");
           return;
         }
-
-        const data = snapshot.val();
+        const shareURL = `https://magicstarv.github.io/daycare-schedule/?month=${selectedMonth}`;
         
-        // 워드/한글이 표로 자동 인식할 수 있도록 HTML 코드 작성
+        navigator.clipboard.writeText(shareURL)
+          .then(() => alert(`📋 ${selectedMonth} 일정 링크가 클립보드에 복사되었습니다!\n\n${shareURL}`))
+          .catch(err => alert("링크 복사 실패: " + err));
+      };
+
+      // 워드 다운로드
+      window.exportSchedulesToWord = async () => {
+        const snapshot = await get(ref(db, "schedules"));
+        if (!snapshot.exists()) { alert("등록된 일정 데이터가 없습니다!"); return; }
+        const data = snapshot.val();
         let htmlTable = `
           <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
           <head>
@@ -167,17 +143,8 @@
             <table>
               <thead>
                 <tr>
-                  <th>어린이집</th>
-                  <th>반이름</th>
-                  <th>날짜</th>
-                  <th>활동종류</th>
-                  <th>출발시간</th>
-                  <th>도착시간</th>
-                  <th>장소</th>
-                  <th>참여아동</th>
-                  <th>지원교사</th>
-                  <th>차량이용</th>
-                  <th>상세주제 / 미션</th>
+                  <th>어린이집</th><th>반이름</th><th>날짜</th><th>활동종류</th><th>출발시간</th><th>도착시간</th>
+                  <th>장소</th><th>참여아동</th><th>지원교사</th><th>차량이용</th><th>상세주제 / 미션</th>
                 </tr>
               </thead>
               <tbody>
@@ -194,16 +161,9 @@
 
                 htmlTable += `
                   <tr>
-                    <td>${inst}</td>
-                    <td>${cls}</td>
-                    <td>${date}</td>
-                    <td>${act}</td>
-                    <td>${item.depTime}</td>
-                    <td>${item.arrTime}</td>
-                    <td>${item.location}</td>
-                    <td>${item.headcount}명</td>
-                    <td>${item.teacher}명</td>
-                    <td>${item.carUsed}</td>
+                    <td>${inst}</td><td>${cls}</td><td>${date}</td><td>${act}</td>
+                    <td>${item.depTime}</td><td>${item.arrTime}</td><td>${item.location}</td>
+                    <td>${item.headcount}명</td><td>${item.teacher}명</td><td>${item.carUsed}</td>
                     <td style='text-align: left;'>${detail}</td>
                   </tr>
                 `;
@@ -212,14 +172,7 @@
           }
         }
 
-        htmlTable += `
-              </tbody>
-            </table>
-          </body>
-          </html>
-        `;
-
-        // UTF-8 BOM과 함께 .doc 확장자로 브라우저 다운로드 트리거
+        htmlTable += `</tbody></table></body></html>`;
         const blob = new Blob(["\uFEFF" + htmlTable], { type: "application/msword;charset=utf-8" });
         const link = document.createElement("a");
         link.href = URL.createObjectURL(blob);
@@ -229,14 +182,10 @@
         document.body.removeChild(link);
       };
 
-      // 3. 엑셀 다운로드 함수
+      // 엑셀 다운로드
       window.exportSchedulesToExcel = async () => {
         const snapshot = await get(ref(db, "schedules"));
-        if (!snapshot.exists()) {
-          alert("등록된 일정 데이터가 없습니다!");
-          return;
-        }
-
+        if (!snapshot.exists()) { alert("등록된 일정 데이터가 없습니다!"); return; }
         const data = snapshot.val();
         let csvContent = "\uFEFF어린이집,반이름,날짜,활동종류,출발시간,도착시간,장소,아동수,지원교사수,차량이용,미션,사전활동,사후활동,주제\n";
 
@@ -260,7 +209,7 @@
         document.body.removeChild(link);
       };
 
-      // 4. 전체 일정 초기화 함수
+      // 초기화
       window.resetAllSchedules = async () => {
         const confirmFirst = confirm("⚠️ 정말로 모든 일정을 삭제하시겠습니까?\n이 작업은 절대 되돌릴 수 없습니다.");
         if (confirmFirst) {
