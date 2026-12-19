@@ -193,6 +193,36 @@
       gap: 6px;
       width: 100%;
     }
+
+    /* 실시간 외출 현황판 스타일 */
+    .board-container {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 2px dashed var(--border);
+    }
+    .board-container h4 {
+      font-size: 15px;
+      color: #ec4899;
+      margin: 0 0 10px 0;
+      text-align: center;
+    }
+    #scheduleBoardList {
+      max-height: 180px;
+      overflow-y: auto;
+    }
+    .board-item {
+      background-color: #fafbfe;
+      padding: 10px 12px;
+      border-radius: 12px;
+      margin-bottom: 8px;
+      font-size: 13px;
+      border: 1px solid var(--border);
+      color: #475569;
+      line-height: 1.4;
+    }
+    .board-item strong {
+      color: #4f46e5;
+    }
   </style>
 </head>
 <body>
@@ -292,8 +322,6 @@
         <input type="number" id="headcount" placeholder="예: 15" min="0" required>
         <label>👩‍🏫 지원 교사 수 (명)</label>
         <input type="number" id="teacher" placeholder="예: 2" min="0" required>
-        
-        <!-- ★ 차량 이용 선택 옵션이 '이용', '미이용'으로 수정되었습니다 -->
         <label>🚌 어린이집 차량 이용 여부</label>
         <select id="carUsed">
           <option value="이용">이용</option>
@@ -304,19 +332,60 @@
         <button type="button" class="btn btn-secondary back-btn" data-target="3">이전으로</button>
       </form>
     </div>
+
+    <!-- ★ 현황판 영역을 개별 Step 외부로 꺼내 맨 아래에 상시 고정 노출되도록 변경했습니다 ★ -->
+    <div class="board-container">
+      <h4>📅 실시간 반별 외출 현황판</h4>
+      <div id="scheduleBoardList">불러오는 중... 🐥</div>
+    </div>
   </div>
 
   <script type="module">
     let db = null;
     try {
       const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js");
-      const { getDatabase } = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js");
+      const { getDatabase, ref, set, onValue } = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js");
 
       const firebaseConfig = {
         databaseURL: "https://sharing-the-daycare-schedule-default-rtdb.asia-southeast1.firebasedatabase.app"
       };
       const app = initializeApp(firebaseConfig);
       db = getDatabase(app);
+
+      // 실시간 데이터 바인딩 리스너
+      onValue(ref(db, "schedules"), (snapshot) => {
+        const board = document.getElementById("scheduleBoardList");
+        board.innerHTML = "";
+        
+        if (!snapshot.exists()) {
+          board.innerHTML = "<p style='text-align:center;color:#94a3b8;font-size:13px;'>아직 잡힌 실시간 외출 일정이 없어요 🐥</p>";
+          return;
+        }
+
+        const data = snapshot.val();
+        let events = [];
+
+        for (let inst in data) {
+          for (let cls in data[inst]) {
+            for (let date in data[inst][cls]) {
+              for (let act in data[inst][cls][date]) {
+                events.push({ inst, cls, date, act });
+              }
+            }
+          }
+        }
+
+        // 날짜 빠른 순(오름차순)으로 정렬
+        events.sort((a, b) => new Date(a.date) - new Date(b.date));
+
+        events.forEach(ev => {
+          const item = document.createElement("div");
+          item.className = "board-item";
+          item.innerHTML = `<strong>📅 ${ev.date}</strong> [${ev.inst}] <strong>${ev.cls}반</strong> ➔ ${ev.act}`;
+          board.appendChild(item);
+        });
+      });
+
     } catch (e) {
       console.error("Firebase 로딩 실패", e);
       alert("⚠️ Firebase 연동에 실패했습니다. 네트워크를 확인해 주세요!");
